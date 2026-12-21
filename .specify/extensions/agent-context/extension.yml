@@ -1,0 +1,22 @@
+schema_version: '1.0'
+extension:
+  id: agent-context
+  name: Coding Agent Context
+  version: 1.1.0
+  description: 按显式请求更新共享 Agent 上下文，默认保留按任务定位指引
+  author: spec-kit-core
+  repository: https://github.com/github/spec-kit
+  license: MIT
+requires:
+  speckit_version: '>=0.2.0'
+provides:
+  commands:
+  - name: speckit.agent-context.update
+    file: commands/speckit.agent-context.update.md
+    description: Refresh the managed Spec Kit section in the coding agent context
+      file
+hooks: {}
+tags:
+- agent
+- context
+- core

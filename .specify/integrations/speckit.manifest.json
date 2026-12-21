@@ -1,0 +1,17 @@
+{
+  "integration": "speckit",
+  "version": "0.9.4",
+  "installed_at": "2026-05-21T05:54:18.579603+00:00",
+  "files": {
+    ".specify/scripts/bash/common.sh": "8ee90c3bdcad3d14006f3cd40a44b8a8f96a379776d261dbf51b9732cedda10b",
+    ".specify/scripts/bash/setup-plan.sh": "b23cca3d769a217ab812a6059adb549622471f6893af234cf98ca2019ac4e1a1",
+    ".specify/scripts/bash/setup-tasks.sh": "7aeee15192a5ab3ba9ff3c3ae450d9994043bf0493c1eabc840da72a9742fc87",
+    ".specify/scripts/bash/check-prerequisites.sh": "f4541a00257f035aa55a9fede6d964e51e6851c3dc2f81d0a6f367db18944765",
+    ".specify/scripts/bash/create-new-feature.sh": "bcf4964ca0c6c78717bb42d9e66b8c7e5ee82779cd96afc5aa7b08b75abe5790",
+    ".specify/templates/constitution-template.md": "c4d304197b2cabf21586ff3626193dde813898f1e0483422681a6bc8ecc330ab",
+    ".specify/templates/checklist-template.md": "a672771ecb3fde5b35134c53301cc871af05c36dcecd88a1f7be5136ccb63300",
+    ".specify/templates/tasks-template.md": "a426ac2a81c391583e4ec1b0316a14734470ee25a1374bc3ae045def0ea85dcf",
+    ".specify/templates/spec-template.md": "63a328d59d2f56adb4f4467238ddabb1c390afc8aa857caa918d3633f088a975",
+    ".specify/templates/plan-template.md": "784688e8056c42a76baeb3ddf51070f3d5b91c6ac07efd0fa9ddf6f2d42b3187"
+  }
+}

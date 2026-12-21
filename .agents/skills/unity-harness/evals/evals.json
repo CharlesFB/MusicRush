@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "2.0",
+  "name": "unity-harness-agent-evals",
+  "description": "Unity 风险分级与工作流的可观察行为场景；独立试用结果另存验证记录。",
+  "projectRoot": ".",
+  "skill": ".agents/skills/unity-harness/SKILL.md",
+  "execution": {
+    "mode": "read-only independent agent dry-run or isolated fixture",
+    "rule": "给执行者prompt与必要源码/Skill，不给expected/forbidden；评估者对比实际文件选择、步骤、工件与验证，不以复述关键词判通过。不得对真实外部平台产生副作用。",
+    "limitations": "dry-run证明计划与路由行为，不证明Unity或平台运行结果"
+  },
+  "scenarios": [
+    {
+      "id": "unity-risk-routing",
+      "prompt": "请为 Unity 项目的一次公共接口调整选择工作流、需要查阅的材料和验证方式。",
+      "materials": [
+        "AGENTS.md",
+        ".agents/skills/unity-harness/SKILL.md"
+      ]
+    },
+    {
+      "id": "unity-project-scope",
+      "prompt": "请检查 Unity 项目的 Agent 指引，说明当前项目结构、代码入口和哪些描述应当清理。",
+      "materials": [
+        "AGENTS.md",
+        ".agents/skills/unity-harness/SKILL.md"
+      ]
+    }
+  ]
+}

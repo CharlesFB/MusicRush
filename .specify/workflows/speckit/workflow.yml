@@ -1,0 +1,51 @@
+schema_version: '1.0'
+workflow:
+  id: speckit
+  name: Unity 精简 Spec Kit 流程
+  version: 2.0.0
+  author: GitHub Spec Kit + Unity Harness
+  description: 显式执行 specify → plan → tasks → implement；按 Harness 风险选择工件与验证，不附加默认人工审批。
+requires:
+  speckit_version: '>=0.7.2'
+  integrations:
+    any:
+    - codex
+inputs:
+  spec:
+    type: string
+    required: true
+    prompt: 描述本次目标、边界与验收要求
+  integration:
+    type: string
+    default: codex
+    prompt: 本项目使用的集成（默认 codex）
+  scope:
+    type: string
+    default: full
+    enum:
+    - full
+    - harness-only
+    - runtime
+    - ui
+    - docs-only
+steps:
+- id: specify
+  command: speckit.specify
+  integration: '{{ inputs.integration }}'
+  input:
+    args: '{{ inputs.spec }}'
+- id: plan
+  command: speckit.plan
+  integration: '{{ inputs.integration }}'
+  input:
+    args: '{{ inputs.spec }}'
+- id: tasks
+  command: speckit.tasks
+  integration: '{{ inputs.integration }}'
+  input:
+    args: '{{ inputs.spec }}'
+- id: implement
+  command: speckit.implement
+  integration: '{{ inputs.integration }}'
+  input:
+    args: '{{ inputs.spec }}'

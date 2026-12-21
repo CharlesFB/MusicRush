@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "workflows": {
+    "speckit": {
+      "name": "Unity 精简 Spec Kit 流程",
+      "version": "2.0.0",
+      "description": "显式执行 specify → plan → tasks → implement；按 Harness 风险选择工件与验证，保留用户明确审批。",
+      "source": "bundled",
+      "installed_at": "2026-05-21T05:54:18.669705+00:00",
+      "updated_at": "2026-09-18T00:00:00+08:00"
+    }
+  }
+}
