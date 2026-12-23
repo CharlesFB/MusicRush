@@ -178,6 +178,11 @@ x86/
 **/[Pp]ackages/*
 !**/[Pp]ackages/build/
 
+# Unity 的 Package Manager 文件在 Christmas/Packages。上面的 NuGet 规则会误伤
+# manifest.json 与 packages-lock.json，这里重新纳入版本控制。
+!/Christmas/Packages/
+!/Christmas/Packages/**
+
 # .NET build artifacts
 artifacts/
 
