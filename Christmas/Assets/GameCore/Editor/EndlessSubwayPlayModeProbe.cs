@@ -329,6 +329,7 @@ namespace Christmas.GameCore.EndlessSubway.EditorTools
             Require(Camera.main != null, "A main camera exists for the gameplay view.");
             Require(!string.IsNullOrEmpty(SceneManager.GetActiveScene().path), "The test scene is the active scene.");
             CheckPortraitConfiguration();
+            CheckUprightGameplayView();
 
             Transform runtimeRoot = GameObject.Find("Runtime World").transform;
             Require(runtimeRoot != null, "Runtime World hierarchy exists.");
@@ -465,6 +466,105 @@ namespace Christmas.GameCore.EndlessSubway.EditorTools
             Require(
                 Mathf.Abs(Camera.main.fieldOfView - 72f) < 0.01f,
                 "Portrait gameplay camera uses the wider 72-degree vertical field of view.");
+        }
+
+        private static void CheckUprightGameplayView()
+        {
+            Camera camera = Camera.main;
+            Require(
+                camera.transform.up.y > 0.95f,
+                "Gameplay camera stays upright so the sky remains above the tracks.");
+            Require(
+                Vector3.Dot(camera.transform.forward, Vector3.forward) > 0.9f,
+                "Gameplay camera looks forward along +Z.");
+            RequireRendererPresentsWithoutYFlip("Assets/Settings/PC_Renderer.asset");
+            RequireRendererPresentsWithoutYFlip("Assets/Settings/Mobile_Renderer.asset");
+            CheckPortraitFrameKeepsSkyAboveTracks(camera);
+        }
+
+        private static void RequireRendererPresentsWithoutYFlip(string assetPath)
+        {
+            UnityEngine.Object rendererAsset = AssetDatabase.LoadMainAssetAtPath(assetPath);
+            Require(
+                rendererAsset != null,
+                assetPath + " can be loaded for the presentation-orientation check.");
+            SerializedObject renderer = new SerializedObject(rendererAsset);
+            SerializedProperty intermediateTextureMode = renderer.FindProperty("m_IntermediateTextureMode");
+            Require(
+                intermediateTextureMode != null && intermediateTextureMode.intValue == 1,
+                assetPath + " forces the URP intermediate texture so Game View is not Y-flipped.");
+        }
+
+        private static void CheckPortraitFrameKeepsSkyAboveTracks(Camera camera)
+        {
+            const int width = 180;
+            const int height = 320;
+            float previousAspect = camera.aspect;
+            RenderTexture target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+            {
+                name = "EndlessSubwayUprightProbe",
+                antiAliasing = 1,
+                useMipMap = false,
+                autoGenerateMips = false,
+            };
+            RenderTexture previousActive = RenderTexture.active;
+            Texture2D image = null;
+            try
+            {
+                camera.aspect = (float)width / height;
+                target.Create();
+                RenderPipeline.StandardRequest request = new RenderPipeline.StandardRequest
+                {
+                    destination = target,
+                    mipLevel = 0,
+                    slice = 0,
+                    face = CubemapFace.Unknown,
+                };
+                Require(
+                    RenderPipeline.SupportsRenderRequest(camera, request),
+                    "URP can render the upright-orientation probe frame.");
+                RenderPipeline.SubmitRenderRequest(camera, request);
+                RenderTexture.active = target;
+                image = new Texture2D(width, height, TextureFormat.RGBA32, false, false);
+                image.ReadPixels(new Rect(0f, 0f, width, height), 0, 0, false);
+                image.Apply(false, false);
+
+                // ReadPixels uses a bottom-left origin, so the last rows are the top of the view.
+                float topLuma = AverageBandLuma(image, height - height / 8, height);
+                float bottomLuma = AverageBandLuma(image, 0, height / 8);
+                Require(
+                    topLuma > bottomLuma + 0.03f,
+                    "Portrait camera frame keeps the dusk sky above the darker tracks.");
+            }
+            finally
+            {
+                camera.aspect = previousAspect;
+                RenderTexture.active = previousActive;
+                if (image != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(image);
+                }
+
+                target.Release();
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
+        private static float AverageBandLuma(Texture2D image, int yStart, int yEnd)
+        {
+            float sum = 0f;
+            int count = 0;
+            for (int y = yStart; y < yEnd; y++)
+            {
+                for (int x = 0; x < image.width; x += 4)
+                {
+                    Color pixel = image.GetPixel(x, y);
+                    sum += 0.2126f * pixel.r + 0.7152f * pixel.g + 0.0722f * pixel.b;
+                    count++;
+                }
+            }
+
+            return count > 0 ? sum / count : 0f;
         }
 
         private static void CaptureJellyPhasesIfRequested(
